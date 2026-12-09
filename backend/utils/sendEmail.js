@@ -1,29 +1,24 @@
-import nodemailer from "nodemailer";
 
-// 1. Create a connection to Gmail
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
-  port: Number(process.env.EMAIL_PORT),
-  secure: process.env.EMAIL_SECURE === "true",
+import { Resend } from "resend";
 
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-// 2. Function to send an email
 const sendEmail = async ({ to, subject, html }) => {
-  const info = await transporter.sendMail({
-    from: `"My Auth App" <${process.env.EMAIL_USER}>`,
+  const { data, error } = await resend.emails.send({
+    from: "My Auth App <onboarding@resend.dev>",
     to,
     subject,
     html
   });
 
-  console.log("Email sent:", info.messageId);
+  if (error) {
+    console.error("Resend email error:", error);
+    throw new Error(error.message);
+  }
 
-  return info;
+  console.log("Email sent successfully:", data.id);
+
+  return data;
 };
 
 export default sendEmail;
